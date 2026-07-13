@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>V-Taper Log — Training Tracker</title>
+<meta name="theme-color" content="#0d0e12">
+<meta name="description" content="บันทึกการฝึกและ progressive overload สำหรับโปรแกรม V-Taper">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="V-Taper Log">
+
+<style>
+  :root{
+    --bg:#0d0e12;--bg2:#11131a;--surface:#171a24;--surface2:#1e222e;--line:#272c3a;--line2:#333a4c;
+    --text:#e9ebf2;--muted:#888fa3;--faint:#5a6072;
+    --red:#ff3b47;--red-deep:#c1121f;--red-glow:rgba(255,59,71,.14);
+    --ice:#56c7e6;--ice-glow:rgba(86,199,230,.13);
+    --gold:#f0b429;--gold-glow:rgba(240,180,41,.13);
+    --green:#3ddc84;
+    --display:'Arial Narrow','Helvetica Neue',Arial,sans-serif;
+    --body:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+    --mono:'SF Mono',ui-monospace,'Roboto Mono',Menlo,monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{background:var(--bg);color:var(--text);font-family:var(--body);line-height:1.5;-webkit-font-smoothing:antialiased;padding-bottom:88px}
+  .wrap{max-width:720px;margin:0 auto;padding:0 14px}
+
+  /* header */
+  header{background:linear-gradient(180deg,#161019,var(--bg2));border-bottom:1px solid var(--line);padding:18px 0 16px;position:relative;overflow:hidden}
+  header::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:100%;background:linear-gradient(90deg,var(--red),var(--red-deep),transparent)}
+  .htop{display:flex;align-items:flex-start;gap:12px}
+  .brand{font-family:var(--display);text-transform:uppercase;font-weight:800;font-size:23px;letter-spacing:.01em;line-height:1}
+  .brand span{color:var(--red)}
+  .hdate{font-size:11px;color:var(--faint);text-transform:uppercase;letter-spacing:.13em;margin-top:5px}
+  .bwbox{margin-left:auto;text-align:right;flex:none}
+  .bwlabel{font-size:9.5px;text-transform:uppercase;letter-spacing:.12em;color:var(--faint)}
+  .bwrow{display:flex;align-items:center;gap:5px;margin-top:3px}
+  .bwrow input{width:62px;background:var(--surface);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:6px 7px;font-family:var(--mono);font-size:15px;text-align:right;font-weight:600}
+  .bwrow input:focus{outline:none;border-color:var(--ice)}
+  .bwrow .u{font-size:11px;color:var(--faint)}
+  .bwrow button{background:var(--surface);border:1px solid var(--line);color:var(--ice);border-radius:8px;padding:6px 9px;font-size:11px;font-weight:800;cursor:pointer;font-family:var(--display);text-transform:uppercase;letter-spacing:.06em}
+  .bwrow button:active{background:var(--ice);color:#06222b}
+  .bwtrend{font-size:10.5px;color:var(--faint);margin-top:4px;font-family:var(--mono)}
+  .bwtrend b{color:var(--green)}
+
+  /* tabs */
+  nav{position:fixed;bottom:0;left:0;right:0;background:rgba(13,14,18,.94);backdrop-filter:blur(10px);border-top:1px solid var(--line);z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+  .tabs{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+  .tab{background:none;border:none;color:var(--faint);padding:11px 4px 10px;font-family:var(--display);text-transform:uppercase;font-size:11.5px;font-weight:800;letter-spacing:.1em;cursor:pointer;border-top:2px solid transparent;display:flex;flex-direction:column;align-items:center;gap:3px}
+  .tab .ic{font-size:16px;line-height:1}
+  .tab.on{color:var(--red);border-top-color:var(--red);background:var(--red-glow)}
+  .page{display:none;padding-top:18px}.page.on{display:block}
+
+  /* day banner */
+  .banner{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:15px 17px;display:flex;align-items:center;gap:13px;margin-bottom:14px;position:relative;overflow:hidden}
+  .banner::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--red)}
+  .banner.rest::before{background:var(--faint)}
+  .banner.done::before{background:var(--green)}
+  .bday{font-family:var(--display);text-transform:uppercase;font-weight:800;font-size:21px;line-height:1.05}
+  .bsub{font-size:12px;color:var(--muted);margin-top:3px}
+  .bpct{margin-left:auto;text-align:right;flex:none}
+  .bpct .n{font-family:var(--display);font-weight:800;font-size:25px;line-height:1;color:var(--red)}
+  .bpct.done .n{color:var(--green)}
+  .bpct .l{font-size:9.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--faint);margin-top:3px}
+
+  /* exercise card */
+  .ex{background:var(--surface);border:1px solid var(--line);border-radius:14px;margin-bottom:11px;overflow:hidden;transition:border-color .18s}
+  .ex.done{border-color:rgba(61,220,132,.4)}
+  .exhead{display:flex;align-items:center;gap:11px;padding:13px 15px;cursor:pointer;user-select:none}
+  .chk{width:24px;height:24px;border-radius:7px;border:2px solid var(--line2);flex:none;display:flex;align-items:center;justify-content:center;font-size:13px;color:transparent;transition:.15s}
+  .ex.done .chk{background:var(--green);border-color:var(--green);color:#06240f}
+  .exttl{flex:1;min-width:0}
+  .exname{font-weight:650;font-size:15px;line-height:1.25}
+  .extarget{font-size:11px;color:var(--faint);margin-top:2px;font-family:var(--mono)}
+  .exhint{font-size:11px;color:var(--faint);flex:none;font-family:var(--display);text-transform:uppercase;letter-spacing:.08em;font-weight:800}
+  .ex.open .exhint{color:var(--ice)}
+
+  .exbody{display:none;padding:0 15px 15px;border-top:1px solid var(--line)}
+  .ex.open .exbody{display:block}
+
+  /* verdict — the signature element */
+  .verdict{margin:13px 0;border-radius:11px;padding:11px 13px;border:1px solid var(--line);background:var(--bg2);display:flex;gap:11px;align-items:flex-start}
+  .vbadge{font-family:var(--display);text-transform:uppercase;font-weight:800;font-size:10.5px;letter-spacing:.09em;padding:4px 8px;border-radius:6px;flex:none;white-space:nowrap}
+  .verdict.up{border-color:rgba(240,180,41,.45);background:var(--gold-glow)}
+  .verdict.up .vbadge{background:var(--gold);color:#241900}
+  .verdict.hold{border-color:rgba(86,199,230,.4);background:var(--ice-glow)}
+  .verdict.hold .vbadge{background:var(--ice);color:#06222b}
+  .verdict.start .vbadge{background:var(--surface2);color:var(--muted)}
+  .vtxt{font-size:12.5px;color:var(--text);line-height:1.45}
+  .vlast{font-size:11px;color:var(--faint);font-family:var(--mono);margin-top:3px}
+
+  /* set rows */
+  .setrow{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+  .setno{font-family:var(--display);font-weight:800;font-size:11px;color:var(--faint);width:38px;flex:none;text-transform:uppercase;letter-spacing:.06em}
+  .fld{flex:1;position:relative}
+  .fld input{width:100%;background:var(--bg2);border:1px solid var(--line);color:var(--text);border-radius:9px;padding:9px 34px 9px 10px;font-family:var(--mono);font-size:15px;font-weight:600}
+  .fld input:focus{outline:none;border-color:var(--ice);background:#0f1420}
+  .fld input::placeholder{color:#3f4char}
+  .fld .un{position:absolute;right:9px;top:50%;transform:translateY(-50%);font-size:10px;color:var(--faint);pointer-events:none;text-transform:uppercase;letter-spacing:.05em}
+  .setrow.hit .fld input{border-color:rgba(61,220,132,.5)}
+  .exbtns{display:flex;gap:8px;margin-top:11px}
+  .btn{flex:1;font-family:var(--display);text-transform:uppercase;letter-spacing:.08em;font-size:12.5px;font-weight:800;padding:10px;border-radius:9px;border:1px solid var(--line);background:var(--surface2);color:var(--text);cursor:pointer}
+  .btn:active{transform:translateY(1px)}
+  .btn.save{background:var(--red);border-color:var(--red);color:#fff}
+  .btn.ghost{color:var(--muted)}
+  .prefill{font-size:11px;color:var(--faint);text-align:center;margin-top:8px}
+  .prefill button{background:none;border:none;color:var(--ice);font-size:11px;text-decoration:underline;cursor:pointer;font-family:inherit}
+
+  /* rest day */
+  .rest-card{background:var(--surface);border:1px dashed var(--line2);border-radius:14px;padding:30px 20px;text-align:center}
+  .rest-card .big{font-family:var(--display);text-transform:uppercase;font-weight:800;font-size:24px;color:var(--muted)}
+  .rest-card p{color:var(--faint);font-size:13px;margin-top:7px}
+
+  /* program page */
+  .pgday{background:var(--surface);border:1px solid var(--line);border-radius:14px;margin-bottom:11px;overflow:hidden}
+  .pgbar{padding:12px 15px;background:var(--surface2);display:flex;align-items:center;gap:11px;border-bottom:1px solid var(--line)}
+  .pgdot{width:9px;height:9px;border-radius:3px;flex:none;background:var(--red)}
+  .pgbar.legs .pgdot{background:var(--gold)}.pgbar.core .pgdot{background:var(--ice)}
+  .pgttl{font-family:var(--display);text-transform:uppercase;font-weight:800;font-size:16px}
+  .pgfocus{margin-left:auto;font-size:10.5px;color:var(--faint);text-transform:uppercase;letter-spacing:.08em}
+  .pgex{display:flex;padding:10px 15px;border-bottom:1px solid #1d2130;align-items:center;gap:10px;font-size:13.5px}
+  .pgex:last-child{border-bottom:none}
+  .pgex .nm{flex:1}
+  .pgex .tg{font-family:var(--mono);font-size:11.5px;color:var(--red);white-space:nowrap}
+  .pgex .eq{font-size:9.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--faint);background:#23262f;padding:2px 6px;border-radius:4px}
+
+  /* progress page */
+  .sel{width:100%;background:var(--surface);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:11px 12px;font-size:14px;font-family:inherit;margin-bottom:14px}
+  .sel:focus{outline:none;border-color:var(--ice)}
+  .chartcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:15px;margin-bottom:12px}
+  .chartcard h3{font-family:var(--display);text-transform:uppercase;font-size:13px;letter-spacing:.09em;color:var(--muted);margin-bottom:3px}
+  .chartcard .sub{font-size:11px;color:var(--faint);margin-bottom:11px;font-family:var(--mono)}
+  .chartcard svg{width:100%;height:150px;display:block;overflow:visible}
+  .empty{color:var(--faint);font-size:12.5px;text-align:center;padding:26px 10px}
+  .pr{display:flex;gap:9px;flex-wrap:wrap;margin-top:11px}
+  .prc{flex:1;min-width:88px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+  .prc .k{font-family:var(--display);font-weight:800;font-size:19px;line-height:1}
+  .prc .l{font-size:9.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--faint);margin-top:4px}
+  .prc.gold .k{color:var(--gold)}.prc.ice .k{color:var(--ice)}
+
+  /* history rows */
+  .hrow{display:flex;align-items:center;gap:11px;padding:10px 13px;background:var(--surface);border:1px solid var(--line);border-radius:10px;margin-bottom:7px;font-size:13px}
+  .hdate2{font-family:var(--mono);font-size:11.5px;color:var(--faint);width:74px;flex:none}
+  .hsets{flex:1;font-family:var(--mono);font-size:12.5px}
+  .hup{color:var(--gold);font-size:11px;font-weight:800;font-family:var(--display);letter-spacing:.06em}
+
+  /* data page */
+  .dcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:17px;margin-bottom:12px}
+  .dcard h3{font-family:var(--display);text-transform:uppercase;font-size:14px;letter-spacing:.08em;margin-bottom:7px}
+  .dcard p{font-size:12.5px;color:var(--muted);margin-bottom:12px}
+  .dbtns{display:flex;gap:9px;flex-wrap:wrap}
+  .dbtn{flex:1;min-width:120px;padding:11px;border-radius:9px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font-family:var(--display);text-transform:uppercase;font-weight:800;font-size:12.5px;letter-spacing:.07em;cursor:pointer}
+  .dbtn.warn{color:var(--red);border-color:rgba(255,59,71,.4)}
+  .status{font-size:11.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+  .status.ok{color:var(--green)}
+  h2.sec{font-family:var(--display);text-transform:uppercase;font-size:15px;letter-spacing:.1em;color:var(--muted);margin:20px 0 10px}
+  .toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:96px;background:var(--surface2);border:1px solid var(--line2);color:var(--text);padding:11px 18px;border-radius:10px;font-size:13px;opacity:0;transition:.22s;z-index:40;pointer-events:none;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .toast.gold{border-color:var(--gold);color:var(--gold)}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<header><div class="wrap"><div class="htop">
+  <div>
+    <div class="brand">V-Taper <span>Log</span></div>
+    <div class="hdate" id="hdate">—</div>
+  </div>
+  <div class="bwbox">
+    <div class="bwlabel">น้ำหนักตัววันนี้</div>
+    <div class="bwrow">
+      <input id="bwIn" type="number" inputmode="decimal" step="0.1" placeholder="54.5">
+      <span class="u">kg</span>
+      <button id="bwSave">บันทึก</button>
+    </div>
+    <div class="bwtrend" id="bwTrend"></div>
+  </div>
+</div></div></header>
+
+<main class="wrap">
+  <section class="page on" id="p-today"></section>
+
+  <section class="page" id="p-program">
+    <h2 class="sec">โปรแกรม 5 วัน / สัปดาห์</h2>
+    <div id="progList"></div>
+    <div class="dcard" style="margin-top:14px">
+      <h3>หลักการ Double Progression</h3>
+      <p style="margin:0">ทำให้ครบ <b>ช่วงบนของ rep range ทุกเซต</b> ด้วยฟอร์มสวย → ครั้งหน้าขึ้นน้ำหนัก แล้วเริ่มใหม่ที่ช่วงล่าง · ยังไม่ครบ → น้ำหนักเดิม ดันเพิ่มทีละ 1 ครั้ง</p>
+    </div>
+  </section>
+
+  <section class="page" id="p-progress">
+    <h2 class="sec">น้ำหนักตัว</h2>
+    <div class="chartcard" id="bwCard"></div>
+    <h2 class="sec">ความคืบหน้ารายท่า</h2>
+    <select class="sel" id="exSel"></select>
+    <div class="chartcard" id="exCard"></div>
+    <div id="exHist"></div>
+  </section>
+
+  <section class="page" id="p-data">
+    <div class="dcard">
+      <h3>สำรองข้อมูล</h3>
+      <p>ข้อมูลเก็บในเครื่องนี้เท่านั้น ถ้าล้างเบราว์เซอร์หรือเปลี่ยนเครื่อง ข้อมูลจะหาย — โหลดไฟล์สำรองเก็บไว้เป็นระยะ</p>
+      <div class="dbtns">
+        <button class="dbtn" id="expBtn">โหลดไฟล์สำรอง</button>
+        <button class="dbtn" id="impBtn">กู้คืนจากไฟล์</button>
+      </div>
+      <input type="file" id="impFile" accept="application/json" hidden>
+      <div class="status" id="dStatus"></div>
+    </div>
+    <div class="dcard">
+      <h3>สถิติรวม</h3>
+      <div class="pr" id="allStats"></div>
+    </div>
+    <div class="dcard">
+      <h3>ล้างข้อมูล</h3>
+      <p>ลบประวัติการฝึกและน้ำหนักตัวทั้งหมด ย้อนกลับไม่ได้</p>
+      <div class="dbtns"><button class="dbtn warn" id="wipeBtn">ล้างทั้งหมด</button></div>
+    </div>
+  </section>
+</main>
+
+<nav><div class="tabs">
+  <button class="tab on" data-p="today"><span class="ic">▣</span>วันนี้</button>
+  <button class="tab" data-p="program"><span class="ic">☰</span>โปรแกรม</button>
+  <button class="tab" data-p="progress"><span class="ic">◈</span>ความคืบหน้า</button>
+  <button class="tab" data-p="data"><span class="ic">⛁</span>ข้อมูล</button>
+</div></nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ PROGRAM ============ */
+/* type: db = ดัมเบล(ต่อข้าง) · stack = เคเบิล/สมิธ(รวม) · bw = ตัวเปล่า(ถ่วงเพิ่มได้) · time = จับเวลา(วินาที) */
+const FALLBACK_EX={
+ 'incline-press':{n:'Incline Bench Press',eq:'Dumbbell',sets:3,lo:6,hi:8,type:'db',inc:5},
+ 'cable-chest-press':{n:'Cable Chest Press',eq:'Cable',sets:3,lo:10,hi:12,type:'stack',inc:5},
+ 'shoulder-press':{n:'Seated Shoulder Press',eq:'Dumbbell',sets:3,lo:8,hi:10,type:'db',inc:5},
+ 'lateral-raise':{n:'Lateral Raise',eq:'Dumbbell',sets:3,lo:12,hi:15,type:'db',inc:5},
+ 'chest-fly':{n:'Cable Chest Fly',eq:'Cable',sets:3,lo:12,hi:15,type:'stack',inc:5},
+ 'rear-delt-fly':{n:'Cable Rear Delt Fly',eq:'Cable',sets:3,lo:15,hi:20,type:'stack',inc:5},
+
+ 'pull-up':{n:'Pull-Up',eq:'Bar',sets:3,lo:6,hi:10,type:'bw',inc:5},
+ 'seated-row':{n:'Seated Cable Row',eq:'Cable',sets:3,lo:10,hi:12,type:'stack',inc:10},
+ 'bayesian-curl':{n:'Bayesian Curl',eq:'Cable',sets:3,lo:10,hi:12,type:'stack',inc:5},
+ 'spider-curl':{n:'Spider Curl',eq:'Dumbbell',sets:3,lo:10,hi:12,type:'db',inc:5},
+ 'hammer-curl':{n:'Cable Hammer Curl',eq:'Cable',sets:3,lo:10,hi:12,type:'stack',inc:5},
+
+ 'triceps-pushdown':{n:'Triceps Pushdown',eq:'Cable',sets:3,lo:10,hi:12,type:'stack',inc:5},
+ 'katana-extension':{n:'Katana Extension',eq:'Cable',sets:3,lo:10,hi:12,type:'stack',inc:5},
+ 'reverse-curl':{n:'Reverse Cable Curl',eq:'Cable',sets:3,lo:12,hi:15,type:'stack',inc:5},
+ 'reverse-wrist-curl':{n:'Reverse Cable Wrist Curl',eq:'Cable',sets:3,lo:15,hi:20,type:'stack',inc:5},
+ 'cable-crunch':{n:'Cable Crunch',eq:'Cable',sets:3,lo:12,hi:15,type:'stack',inc:5},
+ 'knee-raise':{n:'Hanging Knee Raise',eq:'Bar',sets:3,lo:10,hi:12,type:'bw',inc:5},
+ 'woodchop':{n:'Cable Woodchop',eq:'Cable',sets:3,lo:12,hi:15,type:'stack',inc:5},
+ 'plank':{n:'Plank',eq:'Bodyweight',sets:3,lo:30,hi:40,type:'time',inc:0},
+
+ 'lat-pulldown':{n:'Lat Pulldown',eq:'Cable',sets:3,lo:10,hi:12,type:'stack',inc:10},
+ 'one-arm-row':{n:'One-Arm Row',eq:'Dumbbell',sets:3,lo:10,hi:12,type:'db',inc:5},
+ 'straight-arm-pulldown':{n:'Straight-Arm Pulldown',eq:'Cable',sets:3,lo:12,hi:15,type:'stack',inc:5},
+ 'face-pull':{n:'Face Pull',eq:'Cable',sets:2,lo:15,hi:20,type:'stack',inc:5},
+
+ 'hip-thrust':{n:'Hip Thrust',eq:'Smith',sets:3,lo:10,hi:12,type:'stack',inc:10},
+ 'rdl':{n:'Romanian Deadlift',eq:'Dumbbell',sets:3,lo:8,hi:10,type:'db',inc:5},
+ 'bulgarian':{n:'Bulgarian Split Squat',eq:'Dumbbell',sets:3,lo:10,hi:12,type:'db',inc:5},
+ 'walking-lunge':{n:'Walking Lunge',eq:'Dumbbell',sets:3,lo:10,hi:12,type:'db',inc:5},
+ 'calf-raise':{n:'Calf Raise',eq:'Smith',sets:3,lo:15,hi:20,type:'stack',inc:10}
+};
+/* 0=Sun … 6=Sat */
+const FALLBACK_DAYS={
+ 1:{t:'Push',f:'อก · ไหล่ · ไตรเซ็ปส์',cls:'',ex:['incline-press','cable-chest-press','shoulder-press','lateral-raise','chest-fly','rear-delt-fly']},
+ 2:{t:'Pull #1',f:'หลัง · ไบเซ็ปส์',cls:'',ex:['pull-up','seated-row','bayesian-curl','spider-curl','hammer-curl']},
+ 4:{t:'Arms + Core',f:'ไตรเซ็ปส์ · ปลายแขน · แกนกลาง',cls:'core',ex:['triceps-pushdown','katana-extension','reverse-curl','reverse-wrist-curl','cable-crunch','knee-raise','woodchop','plank']},
+ 5:{t:'Pull #2',f:'หลัง · ไหล่ข้าง',cls:'',ex:['lat-pulldown','one-arm-row','straight-arm-pulldown','lateral-raise','face-pull']},
+ 6:{t:'Legs',f:'ก้น · แฮมสตริง · น่อง',cls:'legs',ex:['hip-thrust','rdl','bulgarian','walking-lunge','calf-raise']}
+};
+const DOW=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+
+/* แผนจริงมาจาก program.json (แก้แผนที่ไฟล์นั้นไฟล์เดียว)
+   ถ้าโหลดไม่ได้ (ออฟไลน์ครั้งแรก / เปิดจากไฟล์) จะใช้ตัวสำรองที่ฝังไว้ในนี้แทน */
+let EX=FALLBACK_EX, DAYS=FALLBACK_DAYS;
+async function loadProgram(){
+  try{
+    const r=await fetch('./program.json');
+    if(!r.ok) throw 0;
+    const p=await r.json();
+    if(p && p.exercises && p.days && Object.keys(p.exercises).length){
+      // ใช้เฉพาะเมื่อทุกท่าที่อยู่ในตารางมี definition ครบ (กันแผนพัง)
+      const ok=Object.values(p.days).every(d=>Array.isArray(d.ex)&&d.ex.every(k=>p.exercises[k]));
+      if(ok){EX=p.exercises;DAYS=p.days;}
+    }
+  }catch(e){ /* offline หรือหาไฟล์ไม่เจอ → ใช้ตัวสำรอง */ }
+}
+
+/* ============ STORAGE (works in-app and as a downloaded file) ============ */
+const KEY='vtaper-log-v1';
+let DATA={log:{},bw:[]};
+const hasWS = (typeof window!=='undefined' && window.storage && typeof window.storage.get==='function');
+let memFallback=null;
+async function load(){
+  try{
+    if(hasWS){const r=await window.storage.get(KEY); if(r&&r.value) DATA=JSON.parse(r.value);}
+    else{const raw=localStorage.getItem(KEY); if(raw) DATA=JSON.parse(raw);}
+  }catch(e){ /* first run or unavailable */ }
+  if(!DATA.log)DATA.log={}; if(!DATA.bw)DATA.bw=[];
+}
+async function save(){
+  const s=JSON.stringify(DATA);
+  try{
+    if(hasWS) await window.storage.set(KEY,s);
+    else localStorage.setItem(KEY,s);
+  }catch(e){ memFallback=s; toast('บันทึกลงเครื่องไม่ได้ — โหลดไฟล์สำรองไว้ด้วย'); }
+}
+
+/* ============ PROGRESSION ENGINE ============ */
+function workingWeight(sets){
+  const c={}; sets.forEach(s=>{c[s.w]=(c[s.w]||0)+1;});
+  let best=null,bn=-1;
+  Object.keys(c).map(Number).sort((a,b)=>b-a).forEach(w=>{if(c[w]>bn){bn=c[w];best=w;}});
+  return best;
+}
+function wLabel(w,d){
+  if(d.type==='time')return '';
+  if(d.type==='bw'&&(!w||w===0))return 'ตัวเปล่า';
+  return w+' lb'+(d.type==='db'?'/ข้าง':'');
+}
+function lastSession(exKey,beforeDate){
+  const dates=Object.keys(DATA.log).filter(d=>(!beforeDate||d<beforeDate)&&DATA.log[d][exKey]&&DATA.log[d][exKey].sets&&DATA.log[d][exKey].sets.some(s=>s.r>0)).sort();
+  if(!dates.length)return null;
+  const d=dates[dates.length-1];
+  return {date:d, sets:DATA.log[d][exKey].sets.filter(s=>s.r>0)};
+}
+function suggest(d,last){
+  if(!last) return {mode:'start',msg:'ครั้งแรก — เลือกน้ำหนักที่จบเซตแล้วยังเหลืออีก ~2 ครั้ง',w:null,reps:null};
+  const sets=last.sets;
+  if(d.type==='time'){
+    const all=sets.length>=d.sets && sets.every(s=>s.r>=d.hi);
+    return all
+      ? {mode:'up',msg:`ค้างครบ ${d.hi} วิ ทุกเซต → ขยับเป็น ${d.hi+10} วิ`,w:null,reps:d.hi+10}
+      : {mode:'hold',msg:`ค้างให้ถึง ${d.hi} วิ ทุกเซต`,w:null,reps:d.hi};
+  }
+  const W=workingWeight(sets);
+  const atW=sets.filter(s=>s.w===W);
+  const allHit = atW.length>=d.sets && atW.every(s=>s.r>=d.hi);
+  if(allHit){
+    if(d.type==='bw'&&(!W||W===0))
+      return {mode:'up',msg:`ครบ ${d.hi} ครั้งทุกเซต → เริ่มถ่วงน้ำหนัก ${d.inc} lb`,w:d.inc,reps:d.lo};
+    const nw=W+d.inc;
+    return {mode:'up',msg:`ครบ ${d.hi} ครั้งทุกเซต → ขึ้นเป็น ${wLabel(nw,d)} เริ่มใหม่ที่ ${d.lo} ครั้ง`,w:nw,reps:d.lo};
+  }
+  const tgt=atW.map(s=>Math.min(d.hi,s.r+1));
+  while(tgt.length<d.sets)tgt.push(d.lo);
+  return {mode:'hold',msg:`น้ำหนักเดิม ${wLabel(W,d)} → ดันให้ได้ ${tgt.join(' / ')} ครั้ง`,w:W,reps:tgt};
+}
+const VB={up:'Level Up',hold:'Hold',start:'Start'};
+
+/* ============ HELPERS ============ */
+const todayKey=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');};
+const fmtD=d=>{const[y,m,dd]=d.split('-');return dd+'/'+m;};
+function toast(msg,gold){const t=document.getElementById('toast');t.textContent=msg;t.className='toast show'+(gold?' gold':'');clearTimeout(t._t);t._t=setTimeout(()=>t.className='toast',2100);}
+
+/* ============ TODAY ============ */
+function renderToday(){
+  const el=document.getElementById('p-today');
+  const now=new Date(), dow=now.getDay(), dk=todayKey(), day=DAYS[dow];
+  document.getElementById('hdate').textContent='วัน'+DOW[dow]+' · '+now.getDate()+'/'+(now.getMonth()+1)+'/'+now.getFullYear();
+
+  if(!day){
+    el.innerHTML=`<div class="banner rest"><div><div class="bday">Rest Day</div><div class="bsub">วันพัก — กล้ามโตตอนนี้ ไม่ใช่ตอนเล่น</div></div></div>
+      <div class="rest-card"><div class="big">พักเต็มที่</div><p>นอนให้ครบ 7–9 ชม. กินให้ถึงเป้า<br>เจอกันวันฝึกถัดไป</p></div>`;
+    return;
+  }
+  const rec=DATA.log[dk]||{};
+  const doneN=day.ex.filter(k=>rec[k]&&rec[k].done).length;
+  const allDone=doneN===day.ex.length;
+
+  let h=`<div class="banner ${allDone?'done':''}">
+    <div><div class="bday">${day.t}</div><div class="bsub">${day.f}</div></div>
+    <div class="bpct ${allDone?'done':''}"><div class="n">${doneN}/${day.ex.length}</div><div class="l">${allDone?'จบแล้ว':'ท่า'}</div></div>
+  </div>`;
+
+  day.ex.forEach(k=>{
+    const d=EX[k], r=rec[k]||{sets:[],done:false};
+    const last=lastSession(k,dk), sg=suggest(d,last);
+    const unit = d.type==='time'?'วิ':'ครั้ง';
+    const wUnit = d.type==='db'?'lb/ข้าง':'lb';
+    const target = d.type==='time' ? `${d.sets} เซต × ${d.lo}–${d.hi} วิ` : `${d.sets} เซต × ${d.lo}–${d.hi} ครั้ง`;
+
+    let setsHtml='';
+    for(let i=0;i<d.sets;i++){
+      const s=r.sets[i]||{w:'',r:''};
+      const hit = s.r!==''&&+s.r>=d.hi;
+      setsHtml+=`<div class="setrow ${hit?'hit':''}">
+        <span class="setno">เซต ${i+1}</span>
+        ${d.type==='time'?'':`<span class="fld"><input type="number" inputmode="decimal" data-ex="${k}" data-i="${i}" data-f="w" value="${s.w!==''&&s.w!==null?s.w:''}" placeholder="${sg.w!=null?sg.w:''}"><span class="un">${wUnit}</span></span>`}
+        <span class="fld"><input type="number" inputmode="numeric" data-ex="${k}" data-i="${i}" data-f="r" value="${s.r!==''&&s.r!==null?s.r:''}" placeholder="${Array.isArray(sg.reps)?(sg.reps[i]||d.lo):(sg.reps||d.lo)}"><span class="un">${unit}</span></span>
+      </div>`;
+    }
+    h+=`<div class="ex ${r.done?'done':''}" data-ex="${k}">
+      <div class="exhead" data-toggle="${k}">
+        <span class="chk">✓</span>
+        <span class="exttl"><span class="exname">${d.n}</span><span class="extarget">${target} · ${d.eq}</span></span>
+        <span class="exhint">บันทึก</span>
+      </div>
+      <div class="exbody">
+        <div class="verdict ${sg.mode}">
+          <span class="vbadge">${VB[sg.mode]}</span>
+          <span><span class="vtxt">${sg.msg}</span>
+          ${last?`<span class="vlast">ครั้งก่อน ${fmtD(last.date)} — ${last.sets.map(s=>d.type==='time'?s.r+'วิ':(s.w?s.w+'×':'')+s.r).join(' / ')}</span>`:''}</span>
+        </div>
+        ${setsHtml}
+        ${sg.w!=null||sg.reps!=null?`<div class="prefill"><button data-fill="${k}">เติมค่าที่แนะนำให้ทุกเซต</button></div>`:''}
+        <div class="exbtns">
+          <button class="btn ghost" data-clear="${k}">ล้าง</button>
+          <button class="btn save" data-save="${k}">บันทึกท่านี้</button>
+        </div>
+      </div>
+    </div>`;
+  });
+  el.innerHTML=h;
+}
+
+/* ============ EVENTS: today ============ */
+document.addEventListener('click',async e=>{
+  const tg=e.target.closest('[data-toggle]');
+  if(tg){const c=document.querySelector(`.ex[data-ex="${tg.dataset.toggle}"]`);c.classList.toggle('open');return;}
+
+  const fill=e.target.closest('[data-fill]');
+  if(fill){
+    const k=fill.dataset.fill,d=EX[k],dk=todayKey();
+    const sg=suggest(d,lastSession(k,dk));
+    document.querySelectorAll(`input[data-ex="${k}"]`).forEach(inp=>{
+      const i=+inp.dataset.i;
+      if(inp.dataset.f==='w'&&sg.w!=null)inp.value=sg.w;
+      if(inp.dataset.f==='r')inp.value=Array.isArray(sg.reps)?(sg.reps[i]||d.lo):(sg.reps||d.lo);
+    });
+    return;
+  }
+
+  const sv=e.target.closest('[data-save]');
+  if(sv){
+    const k=sv.dataset.save,d=EX[k],dk=todayKey();
+    const sets=[];
+    for(let i=0;i<d.sets;i++){
+      const wi=document.querySelector(`input[data-ex="${k}"][data-i="${i}"][data-f="w"]`);
+      const ri=document.querySelector(`input[data-ex="${k}"][data-i="${i}"][data-f="r"]`);
+      const w=wi&&wi.value!==''?+wi.value:(d.type==='time'||d.type==='bw'?0:'');
+      const rp=ri&&ri.value!==''?+ri.value:'';
+      sets.push({w:w===''?0:w, r:rp===''?0:rp});
+    }
+    if(!sets.some(s=>s.r>0)){toast('ใส่จำนวนครั้งอย่างน้อย 1 เซตก่อน');return;}
+    const prev=lastSession(k,dk);
+    DATA.log[dk]=DATA.log[dk]||{};
+    DATA.log[dk][k]={sets,done:true};
+    await save();
+    // celebrate a real PR
+    const nowW=workingWeight(sets.filter(s=>s.r>0));
+    const leveled = prev && nowW>workingWeight(prev.sets);
+    renderToday(); renderProgress();
+    const card=document.querySelector(`.ex[data-ex="${k}"]`); if(card)card.classList.remove('open');
+    leveled?toast('ขึ้นน้ำหนักแล้ว — '+d.n+' 🔥',true):toast('บันทึกแล้ว: '+d.n);
+    return;
+  }
+
+  const cl=e.target.closest('[data-clear]');
+  if(cl){
+    const k=cl.dataset.clear,dk=todayKey();
+    if(DATA.log[dk]&&DATA.log[dk][k]){delete DATA.log[dk][k];if(!Object.keys(DATA.log[dk]).length)delete DATA.log[dk];await save();}
+    renderToday();renderProgress();toast('ล้างแล้ว');
+    return;
+  }
+
+  const tab=e.target.closest('.tab');
+  if(tab){
+    document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t===tab));
+    document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id==='p-'+tab.dataset.p));
+    if(tab.dataset.p==='progress')renderProgress();
+    if(tab.dataset.p==='data')renderStats();
+    window.scrollTo(0,0);
+    return;
+  }
+});
+
+/* ============ BODYWEIGHT ============ */
+document.getElementById('bwSave').addEventListener('click',async()=>{
+  const v=parseFloat(document.getElementById('bwIn').value);
+  if(!v||v<25||v>200){toast('ใส่น้ำหนักเป็นกิโลกรัม');return;}
+  const dk=todayKey();
+  DATA.bw=DATA.bw.filter(x=>x.d!==dk);
+  DATA.bw.push({d:dk,v});
+  DATA.bw.sort((a,b)=>a.d<b.d?-1:1);
+  await save(); renderBW(); renderProgress(); toast('บันทึกน้ำหนักตัวแล้ว');
+});
+function renderBW(){
+  const el=document.getElementById('bwTrend'), n=DATA.bw.length;
+  if(!n){el.textContent='ยังไม่มีข้อมูล';return;}
+  const cur=DATA.bw[n-1];
+  document.getElementById('bwIn').value=cur.d===todayKey()?cur.v:'';
+  if(n<2){el.textContent=cur.v+' kg';return;}
+  const first=DATA.bw[0], diff=(cur.v-first.v).toFixed(1);
+  el.innerHTML=`${cur.v} kg · ${diff>0?'<b>+'+diff+'</b>':diff} kg รวม`;
+}
+
+/* ============ CHARTS (inline SVG, no libraries) ============ */
+function lineChart(pts,color,fmt){
+  if(pts.length<2)return '<div class="empty">ต้องมีข้อมูลอย่างน้อย 2 ครั้ง ถึงจะวาดกราฟได้</div>';
+  const W=320,H=140,pad=26;
+  const vs=pts.map(p=>p.v);
+  let mn=Math.min(...vs),mx=Math.max(...vs);
+  if(mn===mx){mn-=1;mx+=1;}
+  const rg=mx-mn, y=v=>H-pad-((v-mn)/rg)*(H-pad*1.7), x=i=>pad+(i/(pts.length-1))*(W-pad*1.6);
+  const dline=pts.map((p,i)=>(i?'L':'M')+x(i).toFixed(1)+','+y(p.v).toFixed(1)).join(' ');
+  const area=dline+` L${x(pts.length-1).toFixed(1)},${H-pad} L${x(0).toFixed(1)},${H-pad} Z`;
+  const dots=pts.map((p,i)=>`<circle cx="${x(i).toFixed(1)}" cy="${y(p.v).toFixed(1)}" r="3.2" fill="${color}"/>`).join('');
+  const labs=[mx,mn].map(v=>`<text x="2" y="${(y(v)+3).toFixed(1)}" fill="#5a6072" font-size="9" font-family="monospace">${fmt(v)}</text>`).join('');
+  const xl=[0,pts.length-1].map(i=>`<text x="${x(i).toFixed(1)}" y="${H-8}" fill="#5a6072" font-size="9" font-family="monospace" text-anchor="middle">${fmtD(pts[i].d)}</text>`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+    <defs><linearGradient id="g${color.slice(1)}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="${color}" stop-opacity=".26"/><stop offset="100%" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>
+    <line x1="${pad}" y1="${H-pad}" x2="${W-pad*0.6}" y2="${H-pad}" stroke="#272c3a"/>
+    <path d="${area}" fill="url(#g${color.slice(1)})"/>
+    <path d="${dline}" fill="none" stroke="${color}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+    ${dots}${labs}${xl}</svg>`;
+}
+function renderProgress(){
+  // bodyweight
+  const bc=document.getElementById('bwCard');
+  if(DATA.bw.length){
+    const n=DATA.bw.length,cur=DATA.bw[n-1].v,first=DATA.bw[0].v,diff=(cur-first).toFixed(1);
+    bc.innerHTML=`<h3>น้ำหนักตัว</h3><div class="sub">${DATA.bw.length} ครั้ง · ล่าสุด ${cur} kg</div>
+      ${lineChart(DATA.bw.map(x=>({d:x.d,v:x.v})),'#3ddc84',v=>v.toFixed(1))}
+      <div class="pr">
+        <div class="prc"><div class="k">${cur}</div><div class="l">ปัจจุบัน (kg)</div></div>
+        <div class="prc gold"><div class="k">${diff>0?'+':''}${diff}</div><div class="l">เปลี่ยนแปลง</div></div>
+        <div class="prc ice"><div class="k">${first}</div><div class="l">เริ่มต้น</div></div>
+      </div>`;
+  }else bc.innerHTML='<h3>น้ำหนักตัว</h3><div class="empty">ยังไม่มีข้อมูล — บันทึกน้ำหนักด้านบนได้เลย</div>';
+
+  // exercise selector
+  const sel=document.getElementById('exSel');
+  const logged=Object.keys(EX).filter(k=>lastSession(k));
+  const keep=sel.value;
+  sel.innerHTML=logged.length?logged.map(k=>`<option value="${k}">${EX[k].n}</option>`).join(''):'<option>ยังไม่มีท่าที่บันทึก</option>';
+  if(logged.includes(keep))sel.value=keep;
+  renderExChart();
+}
+function renderExChart(){
+  const k=document.getElementById('exSel').value, card=document.getElementById('exCard'), hist=document.getElementById('exHist');
+  if(!EX[k]){card.innerHTML='<div class="empty">บันทึกการฝึกก่อน แล้วกราฟจะขึ้นที่นี่</div>';hist.innerHTML='';return;}
+  const d=EX[k];
+  const dates=Object.keys(DATA.log).filter(dt=>DATA.log[dt][k]&&DATA.log[dt][k].sets.some(s=>s.r>0)).sort();
+  const pts=dates.map(dt=>{
+    const sets=DATA.log[dt][k].sets.filter(s=>s.r>0);
+    const w=workingWeight(sets);
+    const vol=sets.reduce((a,s)=>a+(d.type==='time'?s.r:(s.w||1)*s.r),0);
+    return {d:dt,v:d.type==='time'?Math.max(...sets.map(s=>s.r)):w,vol,sets};
+  });
+  const title = d.type==='time'?'เวลาที่ค้างได้ (วินาที)':'น้ำหนักที่ใช้ ('+(d.type==='db'?'lb/ข้าง':'lb')+')';
+  const best=pts.length?Math.max(...pts.map(p=>p.v)):0;
+  const totVol=pts.reduce((a,p)=>a+p.vol,0);
+  card.innerHTML=`<h3>${d.n}</h3><div class="sub">${title} · ${pts.length} ครั้ง</div>
+    ${lineChart(pts,'#ff3b47',v=>String(v))}
+    <div class="pr">
+      <div class="prc gold"><div class="k">${best}</div><div class="l">${d.type==='time'?'สูงสุด (วิ)':'หนักสุด'}</div></div>
+      <div class="prc ice"><div class="k">${pts.length}</div><div class="l">ครั้งที่ฝึก</div></div>
+      <div class="prc"><div class="k">${totVol>=1000?(totVol/1000).toFixed(1)+'k':totVol}</div><div class="l">${d.type==='time'?'วินาทีรวม':'ปริมาตรรวม'}</div></div>
+    </div>`;
+  hist.innerHTML=pts.slice().reverse().map((p,i,arr)=>{
+    const prev=arr[i+1];
+    const up=prev&&p.v>prev.v;
+    return `<div class="hrow"><span class="hdate2">${fmtD(p.d)}</span>
+      <span class="hsets">${p.sets.map(s=>d.type==='time'?s.r+'วิ':(s.w?s.w+'×':'')+s.r).join('  ·  ')}</span>
+      ${up?'<span class="hup">▲ ขึ้น</span>':''}</div>`;
+  }).join('');
+}
+document.getElementById('exSel').addEventListener('change',renderExChart);
+
+/* ============ PROGRAM PAGE ============ */
+function renderProgram(){
+  const order=[1,2,4,5,6];
+  document.getElementById('progList').innerHTML=order.map(dw=>{
+    const d=DAYS[dw];
+    return `<div class="pgday"><div class="pgbar ${d.cls}"><span class="pgdot"></span><span class="pgttl">${DOW[dw].slice(0,3)} — ${d.t}</span><span class="pgfocus">${d.ex.length} ท่า</span></div>
+    ${d.ex.map(k=>{const e=EX[k];return `<div class="pgex"><span class="nm">${e.n}</span><span class="eq">${e.eq}</span><span class="tg">${e.sets}×${e.lo}–${e.hi}${e.type==='time'?'วิ':''}</span></div>`;}).join('')}
+    </div>`;
+  }).join('')+`<div class="pgday"><div class="pgbar"><span class="pgdot" style="background:var(--faint)"></span><span class="pgttl">พุธ · อาทิตย์ — Rest</span><span class="pgfocus">พัก</span></div></div>`;
+}
+
+/* ============ DATA PAGE ============ */
+function renderStats(){
+  const dates=Object.keys(DATA.log).sort();
+  const total=dates.length;
+  let sets=0,vol=0;
+  dates.forEach(dt=>Object.keys(DATA.log[dt]).forEach(k=>{
+    const d=EX[k]; if(!d)return;
+    DATA.log[dt][k].sets.filter(s=>s.r>0).forEach(s=>{sets++; if(d.type!=='time')vol+=(s.w||1)*s.r;});
+  }));
+  document.getElementById('allStats').innerHTML=`
+    <div class="prc"><div class="k">${total}</div><div class="l">วันที่ฝึก</div></div>
+    <div class="prc ice"><div class="k">${sets}</div><div class="l">เซตทั้งหมด</div></div>
+    <div class="prc gold"><div class="k">${vol>=1000?(vol/1000).toFixed(1)+'k':vol}</div><div class="l">ปริมาตรรวม (lb)</div></div>`;
+  document.getElementById('dStatus').textContent = hasWS?'เก็บข้อมูลในแอป':'เก็บข้อมูลในเบราว์เซอร์เครื่องนี้';
+}
+document.getElementById('expBtn').addEventListener('click',()=>{
+  const blob=new Blob([JSON.stringify(DATA,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download='vtaper-log-'+todayKey()+'.json'; a.click();
+  URL.revokeObjectURL(a.href);
+  const s=document.getElementById('dStatus'); s.className='status ok'; s.textContent='โหลดไฟล์สำรองแล้ว';
+});
+document.getElementById('impBtn').addEventListener('click',()=>document.getElementById('impFile').click());
+document.getElementById('impFile').addEventListener('change',e=>{
+  const f=e.target.files[0]; if(!f)return;
+  const rd=new FileReader();
+  rd.onload=async()=>{
+    try{
+      const o=JSON.parse(rd.result);
+      if(!o.log)throw 0;
+      DATA=o; if(!DATA.bw)DATA.bw=[];
+      await save(); renderToday(); renderBW(); renderProgress(); renderStats();
+      const s=document.getElementById('dStatus'); s.className='status ok'; s.textContent='กู้คืนข้อมูลแล้ว';
+      toast('กู้คืนข้อมูลแล้ว');
+    }catch(err){ const s=document.getElementById('dStatus'); s.className='status'; s.textContent='ไฟล์ไม่ถูกต้อง — ต้องเป็นไฟล์สำรองที่โหลดจากแอปนี้'; }
+  };
+  rd.readAsText(f);
+});
+document.getElementById('wipeBtn').addEventListener('click',async()=>{
+  if(!confirm('ลบประวัติทั้งหมด? ย้อนกลับไม่ได้'))return;
+  DATA={log:{},bw:[]}; await save();
+  renderToday(); renderBW(); renderProgress(); renderStats(); toast('ล้างข้อมูลแล้ว');
+});
+
+
+/* ============ PWA: offline service worker ============ */
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  let refreshing=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    if(refreshing)return; refreshing=true; location.reload();   // อัปเดตใหม่มาแล้ว → โหลดซ้ำครั้งเดียว
+  });
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('./sw.js').then(reg=>{
+      reg.update();
+      setInterval(()=>reg.update(), 60*60*1000);  // เช็คอัปเดตทุกชั่วโมงถ้ามีเน็ต
+    }).catch(()=>{});
+  });
+}
+
+/* ============ BOOT ============ */
+(async function(){
+  await loadProgram();
+  await load();
+  renderToday(); renderBW(); renderProgram(); renderProgress(); renderStats();
+})();
+</script>
+</body>
+</html>

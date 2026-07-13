@@ -1,0 +1,323 @@
+{
+  "_readme": "แก้แผนออกกำลังกายที่ไฟล์นี้ไฟล์เดียว — days = ท่าในแต่ละวัน (1=จันทร์ ... 6=เสาร์), exercises = รายละเอียดแต่ละท่า. lo/hi = ช่วง reps, inc = น้ำหนักที่เพิ่มต่อครั้ง (lb), type: db=ดัมเบลต่อข้าง stack=เคเบิล/สมิธ bw=ตัวเปล่า time=จับเวลา(วินาที). อย่าเปลี่ยน key เดิม (เช่น incline-press) ถ้าไม่อยากให้ประวัติเก่าหลุด",
+  "days": {
+    "1": {
+      "t": "Push",
+      "f": "อก · ไหล่ · ไตรเซ็ปส์",
+      "cls": "",
+      "ex": [
+        "incline-press",
+        "cable-chest-press",
+        "shoulder-press",
+        "lateral-raise",
+        "chest-fly",
+        "rear-delt-fly"
+      ]
+    },
+    "2": {
+      "t": "Pull #1",
+      "f": "หลัง · ไบเซ็ปส์",
+      "cls": "",
+      "ex": [
+        "pull-up",
+        "seated-row",
+        "bayesian-curl",
+        "spider-curl",
+        "hammer-curl"
+      ]
+    },
+    "4": {
+      "t": "Arms + Core",
+      "f": "ไตรเซ็ปส์ · ปลายแขน · แกนกลาง",
+      "cls": "core",
+      "ex": [
+        "triceps-pushdown",
+        "katana-extension",
+        "reverse-curl",
+        "reverse-wrist-curl",
+        "cable-crunch",
+        "knee-raise",
+        "woodchop",
+        "plank"
+      ]
+    },
+    "5": {
+      "t": "Pull #2",
+      "f": "หลัง · ไหล่ข้าง",
+      "cls": "",
+      "ex": [
+        "lat-pulldown",
+        "one-arm-row",
+        "straight-arm-pulldown",
+        "lateral-raise",
+        "face-pull"
+      ]
+    },
+    "6": {
+      "t": "Legs",
+      "f": "ก้น · แฮมสตริง · น่อง",
+      "cls": "legs",
+      "ex": [
+        "hip-thrust",
+        "rdl",
+        "bulgarian",
+        "walking-lunge",
+        "calf-raise"
+      ]
+    }
+  },
+  "exercises": {
+    "incline-press": {
+      "n": "Incline Bench Press",
+      "eq": "Dumbbell",
+      "sets": 3,
+      "lo": 6,
+      "hi": 8,
+      "type": "db",
+      "inc": 5
+    },
+    "cable-chest-press": {
+      "n": "Cable Chest Press",
+      "eq": "Cable",
+      "sets": 3,
+      "lo": 10,
+      "hi": 12,
+      "type": "stack",
+      "inc": 5
+    },
+    "shoulder-press": {
+      "n": "Seated Shoulder Press",
+      "eq": "Dumbbell",
+      "sets": 3,
+      "lo": 8,
+      "hi": 10,
+      "type": "db",
+      "inc": 5
+    },
+    "lateral-raise": {
+      "n": "Lateral Raise",
+      "eq": "Dumbbell",
+      "sets": 3,
+      "lo": 12,
+      "hi": 15,
+      "type": "db",
+      "inc": 5
+    },
+    "chest-fly": {
+      "n": "Cable Chest Fly",
+      "eq": "Cable",
+      "sets": 3,
+      "lo": 12,
+      "hi": 15,
+      "type": "stack",
+      "inc": 5
+    },
+    "rear-delt-fly": {
+      "n": "Cable Rear Delt Fly",
+      "eq": "Cable",
+      "sets": 3,
+      "lo": 15,
+      "hi": 20,
+      "type": "stack",
+      "inc": 5
+    },
+    "pull-up": {
+      "n": "Pull-Up",
+      "eq": "Bar",
+      "sets": 3,
+      "lo": 6,
+      "hi": 10,
+      "type": "bw",
+      "inc": 5
+    },
+    "seated-row": {
+      "n": "Seated Cable Row",
+      "eq": "Cable",
+      "sets": 3,
+      "lo": 10,
+      "hi": 12,
+      "type": "stack",
+      "inc": 10
+    },
+    "bayesian-curl": {
+      "n": "Bayesian Curl",
+      "eq": "Cable",
+      "sets": 3,
+      "lo": 10,
+      "hi": 12,
+      "type": "stack",
+      "inc": 5
+    },
+    "spider-curl": {
+      "n": "Spider Curl",
+      "eq": "Dumbbell",
+      "sets": 3,
+      "lo": 10,
+      "hi": 12,
+      "type": "db",
+      "inc": 5
+    },
+    "hammer-curl": {
+      "n": "Cable Hammer Curl",
+      "eq": "Cable",
+      "sets": 3,
+      "lo": 10,
+      "hi": 12,
+      "type": "stack",
+      "inc": 5
+    },
+    "triceps-pushdown": {
+      "n": "Triceps Pushdown",
+      "eq": "Cable",
+      "sets": 3,
+      "lo": 10,
+      "hi": 12,
+      "type": "stack",
+      "inc": 5
+    },
+    "katana-extension": {
+      "n": "Katana Extension",
+      "eq": "Cable",
+      "sets": 3,
+      "lo": 10,
+      "hi": 12,
+      "type": "stack",
+      "inc": 5
+    },
+    "reverse-curl": {
+      "n": "Reverse Cable Curl",
+      "eq": "Cable",
+      "sets": 3,
+      "lo": 12,
+      "hi": 15,
+      "type": "stack",
+      "inc": 5
+    },
+    "reverse-wrist-curl": {
+      "n": "Reverse Cable Wrist Curl",
+      "eq": "Cable",
+      "sets": 3,
+      "lo": 15,
+      "hi": 20,
+      "type": "stack",
+      "inc": 5
+    },
+    "cable-crunch": {
+      "n": "Cable Crunch",
+      "eq": "Cable",
+      "sets": 3,
+      "lo": 12,
+      "hi": 15,
+      "type": "stack",
+      "inc": 5
+    },
+    "knee-raise": {
+      "n": "Hanging Knee Raise",
+      "eq": "Bar",
+      "sets": 3,
+      "lo": 10,
+      "hi": 12,
+      "type": "bw",
+      "inc": 5
+    },
+    "woodchop": {
+      "n": "Cable Woodchop",
+      "eq": "Cable",
+      "sets": 3,
+      "lo": 12,
+      "hi": 15,
+      "type": "stack",
+      "inc": 5
+    },
+    "plank": {
+      "n": "Plank",
+      "eq": "Bodyweight",
+      "sets": 3,
+      "lo": 30,
+      "hi": 40,
+      "type": "time",
+      "inc": 0
+    },
+    "lat-pulldown": {
+      "n": "Lat Pulldown",
+      "eq": "Cable",
+      "sets": 3,
+      "lo": 10,
+      "hi": 12,
+      "type": "stack",
+      "inc": 10
+    },
+    "one-arm-row": {
+      "n": "One-Arm Row",
+      "eq": "Dumbbell",
+      "sets": 3,
+      "lo": 10,
+      "hi": 12,
+      "type": "db",
+      "inc": 5
+    },
+    "straight-arm-pulldown": {
+      "n": "Straight-Arm Pulldown",
+      "eq": "Cable",
+      "sets": 3,
+      "lo": 12,
+      "hi": 15,
+      "type": "stack",
+      "inc": 5
+    },
+    "face-pull": {
+      "n": "Face Pull",
+      "eq": "Cable",
+      "sets": 2,
+      "lo": 15,
+      "hi": 20,
+      "type": "stack",
+      "inc": 5
+    },
+    "hip-thrust": {
+      "n": "Hip Thrust",
+      "eq": "Smith",
+      "sets": 3,
+      "lo": 10,
+      "hi": 12,
+      "type": "stack",
+      "inc": 10
+    },
+    "rdl": {
+      "n": "Romanian Deadlift",
+      "eq": "Dumbbell",
+      "sets": 3,
+      "lo": 8,
+      "hi": 10,
+      "type": "db",
+      "inc": 5
+    },
+    "bulgarian": {
+      "n": "Bulgarian Split Squat",
+      "eq": "Dumbbell",
+      "sets": 3,
+      "lo": 10,
+      "hi": 12,
+      "type": "db",
+      "inc": 5
+    },
+    "walking-lunge": {
+      "n": "Walking Lunge",
+      "eq": "Dumbbell",
+      "sets": 3,
+      "lo": 10,
+      "hi": 12,
+      "type": "db",
+      "inc": 5
+    },
+    "calf-raise": {
+      "n": "Calf Raise",
+      "eq": "Smith",
+      "sets": 3,
+      "lo": 15,
+      "hi": 20,
+      "type": "stack",
+      "inc": 10
+    }
+  }
+}
